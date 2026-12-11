@@ -1,6 +1,6 @@
 {
 	"name": "@ui5/mcp-server",
-	"version": "0.3.2",
+	"version": "0.3.3",
 	"description": "MCP server for SAPUI5/OpenUI5 development",
 	"author": {
 		"name": "SAP SE",
@@ -76,14 +76,14 @@
 	},
 	"dependencies": {
 		"@modelcontextprotocol/sdk": "^1.32.2",
-		"@ui5/linter": "^1.23.7",
+		"@ui5/linter": "^1.23.9",
 		"@ui5/logger": "^4.0.3",
 		"@ui5/manifest": "^1.92.0",
 		"@ui5/project": "^4.0.19",
 		"async-mutex": "^0.5.0",
 		"ejs": "^7.0.2",
 		"execa": "^9.6.1",
-		"fast-xml-parser": "^5.12.0",
+		"fast-xml-parser": "^5.12.1",
 		"globby": "^16.2.4",
 		"lockfile": "^1.0.4",
 		"make-fetch-happen": "^15.0.6",
@@ -96,7 +96,7 @@
 		"@eslint/js": "^9.39.2",
 		"@istanbuljs/esm-loader-hook": "^0.3.0",
 		"@istanbuljs/nyc-config-typescript": "^1.0.2",
-		"@modelcontextprotocol/inspector": "^1.0.4",
+		"@modelcontextprotocol/inspector": "^1.0.5",
 		"@stylistic/eslint-plugin": "^5.10.0",
 		"@types/ejs": "^3.1.5",
 		"@types/make-fetch-happen": "^10.0.4",
@@ -111,14 +111,14 @@
 		"eslint-plugin-ava": "^15.1.0",
 		"esmock": "^2.8.0",
 		"husky": "^9.1.7",
-		"knip": "^6.44.2",
+		"knip": "^6.45.1",
 		"licensee": "^12.0.2",
 		"nyc": "^18.0.0",
 		"rimraf": "^6.1.4",
 		"sinon": "^22.1.0",
 		"tsx": "4.23.15",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.72.1",
+		"typescript-eslint": "^8.73.0",
 		"yauzl-promise": "^4.0.0"
 	}
 }
