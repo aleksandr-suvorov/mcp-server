@@ -21,6 +21,8 @@ const test = anyTest as TestFn<{
 		registerGetVersionInfoTool: sinonGlobal.SinonStub;
 		registerGetIntegrationCardsGuidelinesTool: sinonGlobal.SinonStub;
 		registerCreateIntegrationCardTool: sinonGlobal.SinonStub;
+		registerRunManifestValidationTool: sinonGlobal.SinonStub;
+		registerGetManifestSuggestionsTool: sinonGlobal.SinonStub;
 	};
 }>;
 
@@ -36,6 +38,8 @@ test.beforeEach(async (t) => {
 	const registerGetVersionInfoToolStub = t.context.sinon.stub();
 	const registerGetIntegrationCardsGuidelinesToolStub = t.context.sinon.stub();
 	const registerCreateIntegrationCardToolStub = t.context.sinon.stub();
+	const registerRunManifestValidationToolStub = t.context.sinon.stub();
+	const registerGetManifestSuggestionsToolStub = t.context.sinon.stub();
 
 	// Store the tool stubs in the context for assertions
 	t.context.toolStubs = {
@@ -47,6 +51,8 @@ test.beforeEach(async (t) => {
 		registerGetVersionInfoTool: registerGetVersionInfoToolStub,
 		registerGetIntegrationCardsGuidelinesTool: registerGetIntegrationCardsGuidelinesToolStub,
 		registerCreateIntegrationCardTool: registerCreateIntegrationCardToolStub,
+		registerRunManifestValidationTool: registerRunManifestValidationToolStub,
+		registerGetManifestSuggestionsTool: registerGetManifestSuggestionsToolStub,
 	};
 	const mockMcpServer = t.context.sinon.createStubInstance(McpServer);
 	t.context.mockMcpServer = mockMcpServer;
@@ -76,6 +82,12 @@ test.beforeEach(async (t) => {
 		},
 		"../../src/tools/create_integration_card/index.js": {
 			default: registerCreateIntegrationCardToolStub,
+		},
+		"../../src/tools/run_manifest_validation/index.js": {
+			default: registerRunManifestValidationToolStub,
+		},
+		"../../src/tools/get_manifest_suggestions/index.js": {
+			default: registerGetManifestSuggestionsToolStub,
 		},
 	});
 
@@ -107,7 +119,9 @@ test("All tools are registered in the correct order", (t) => {
 		toolStubs.registerProjectInfoTool,
 		toolStubs.registerCreateUi5AppTool,
 		toolStubs.registerGetVersionInfoTool,
-		toolStubs.registerCreateIntegrationCardTool
+		toolStubs.registerCreateIntegrationCardTool,
+		toolStubs.registerRunManifestValidationTool,
+		toolStubs.registerGetManifestSuggestionsTool
 	);
 
 	// Verify each tool was called exactly once
@@ -119,6 +133,8 @@ test("All tools are registered in the correct order", (t) => {
 	t.true(toolStubs.registerGetVersionInfoTool.calledOnce);
 	t.true(toolStubs.registerGetIntegrationCardsGuidelinesTool.calledOnce);
 	t.true(toolStubs.registerCreateIntegrationCardTool.calledOnce);
+	t.true(toolStubs.registerRunManifestValidationTool.calledOnce);
+	t.true(toolStubs.registerGetManifestSuggestionsTool.calledOnce);
 });
 
 test("processResponse: Default behavior", (t) => {

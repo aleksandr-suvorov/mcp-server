@@ -12,6 +12,7 @@ import registerGetVersionInfoTool from "./tools/get_version_info/index.js";
 import registerGetIntegrationCardsGuidelinesTool from "./tools/get_integration_cards_guidelines/index.js";
 import registerCreateIntegrationCardTool from "./tools/create_integration_card/index.js";
 import registerRunManifestValidationTool from "./tools/run_manifest_validation/index.js";
+import registerGetManifestSuggestionsTool from "./tools/get_manifest_suggestions/index.js";
 import registerGetTypescriptConversionGuidelinesTool from "./tools/get_typescript_conversion_guidelines/index.js";
 
 interface Options {
@@ -58,6 +59,8 @@ export default function (server: McpServer, context: Context, options: Options) 
 	registerCreateIntegrationCardTool(registerTool, context);
 
 	registerRunManifestValidationTool(registerTool, context);
+
+	registerGetManifestSuggestionsTool(registerTool, context);
 
 	registerGetTypescriptConversionGuidelinesTool(registerTool, context);
 }

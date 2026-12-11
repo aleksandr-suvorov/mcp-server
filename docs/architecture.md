@@ -79,6 +79,7 @@ Tool Name | Description
 `get_version_info` | Retrieves version information for the UI5 framework
 `run_ui5_linter` | Integrates with `@ui5/linter` to analyze and report issues in UI5 code
 `run_manifest_validation` | Validates the manifest against the UI5 Manifest schema
+`get_manifest_suggestions` | Provides schema completions for current manifest text at a cursor
 
 ### create_integration_card
 
@@ -498,24 +499,35 @@ In the future, these guides should be moved into the UI5 linter project. See als
 }
 ```
 
+### get_manifest_suggestions
+
+The read-only authoring tool uses `vscode-json-languageservice` and `TextDocument` to complete the exact submitted manifest text, including incomplete JSON. It returns insertion edits, snippet format and display metadata with the selected manifest version, `schemaSource`, `isIncomplete` and `warnings`. Its results are advisory; clients should expand snippets and run `run_manifest_validation` after applying edits. The validation response remains `{isValid, errors}`.
+
+The handler normalizes an optional absolute `schemaPath` through `Context.normalizePath`. The loader reads that explicit flattened local schema on every call, checks any `_version` enum and reports a file URI. Local CIL previews use their own accepted version range. Otherwise the loader reuses `getManifestSchema(version)` and `getSchemaURL(version)`. Only a deep clone is passed to the completion engine, preserving the cached source schema. New examples in published mode depend on releasing annotations in the selected version's remote schema.
+
+Each request has its own document, language service and reference cache. A tolerant root AST supplies `_version`; a valid explicit `manifestVersion` may fill in an absent or unusable value but must agree with a valid embedded value. No latest-version fallback is allowed. Positions use zero-based UTF-16 coordinates and are checked against the original line lengths, including CRLF and Unicode. Non-object roots and duplicate `_version`/`$schema` fields fail with input errors. A document `$schema` must resolve to the selected source URI; the engine's preference for document schemas makes conflicting fields an error in this initial contract.
+
+HTTP(S) references declared by the selected schema and its transitive fetched graph use `fetchCdn`, with relative URIs resolved against the source. Arbitrary document schema URLs and unresolved local file references are never fetched. A local preview requires a flattened schema. Root loading failures fail the tool; external reference failures retain available items, add a warning and set `isIncomplete`. Engine incompleteness and result truncation also set that flag. The result limit defaults to 100 and accepts 1–200. Text JSON and structured MCP responses carry equivalent data through the existing compatibility wrapper.
+
 ### run_manifest_validation
 
 The `run_manifest_validation` tool provides comprehensive schema validation for UI5 manifest files (`manifest.json`). It ensures that manifest files conform to the official UI5 Manifest JSON Schema, helping developers catch configuration errors early in the development process.
 
 #### Overview
 
-This tool uses the [Ajv JSON schema validator](https://www.npmjs.com/package/ajv) (specifically Ajv 2020-12) to perform validation against the official manifest schema. The schema is dynamically fetched from the [UI5 Manifest repository](https://github.com/UI5/manifest) based on the `_version` property declared in the manifest file.
+This tool delegates validation to `validateManifest` from `@ui5/manifest`, supplying the selected schema and `fetchCdn` reference loader. The schema is dynamically fetched from the [UI5 Manifest repository](https://github.com/UI5/manifest) based on the `_version` property declared in the manifest file. The package handles Draft-07 and Draft 2020-12 schemas, as covered by the validation integration tests.
 
 #### Schema Management
 
 **Version Detection:**
 - The tool automatically detects the manifest version from the `_version` property
 - If the `_version` property is missing, malformed, or not a valid semantic version, validation fails with a helpful error message listing supported versions
-- The minimum supported manifest version is **1.69.0** (earlier versions use incompatible meta-schemas)
+- The minimum supported published manifest version is **1.48.1**
 
 **Schema Retrieval:**
 - Schemas are fetched from: `https://raw.githubusercontent.com/UI5/manifest/v{version}/schema.json`
 - A version mapping is maintained at: `https://raw.githubusercontent.com/UI5/manifest/main/mapping.json`
+- Mapping entries use `$byUI5Version[ui5Version].maxSchemaVersion` with separate manifest schema majors. `getLatestManifestVersion(schemaMajor = 1)` selects the latest version within that major; its v1 default serves integration cards. Suggestions never use this helper as a fallback for a draft.
 - Schemas are cached locally after first fetch to improve performance and reduce network requests
 - External schemas referenced by the UI5 manifest schema (e.g., Adaptive Card schema) are also fetched and cached as needed
 
@@ -524,7 +536,7 @@ This tool uses the [Ajv JSON schema validator](https://www.npmjs.com/package/ajv
 - Reads the manifest file from the provided absolute path
 - Parses the JSON content and extracts the `_version` property
 - Fetches the corresponding schema based on the version
-- Uses Ajv to validate the manifest against the schema
+- Calls `validateManifest(manifest, {schema, loadSchema: fetchCdn})` to validate the manifest
 - Returns a detailed report of validation results, including specific error messages for any violations found
 
 #### Performance Characteristics

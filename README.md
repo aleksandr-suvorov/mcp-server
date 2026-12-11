@@ -31,7 +31,29 @@ The UI5 [Model Context Protocol](https://modelcontextprotocol.io/) server offers
 - `get_typescript_conversion_guidelines`: Provides guidelines for converting UI5 applications and controls from JavaScript to TypeScript.
 - `get_version_info`: Retrieves version information for the UI5 framework.
 - `run_manifest_validation`: Validates the manifest against the UI5 Manifest schema.
+- `get_manifest_suggestions`: Provides schema completions for manifest drafts at a cursor position.
 - `run_ui5_linter`: Integrates with [`@ui5/linter`](https://github.com/UI5/linter) to analyze and report issues in the UI5 code.
+
+## Manifest authoring suggestions
+
+Call `get_manifest_suggestions` with the exact current text and a zero-based cursor position. `character` counts UTF-16 units, as in editor protocols. Incomplete JSON is supported. Supply `manifestVersion` when the draft has no usable `_version`; valid explicit and embedded versions must agree. This selects a manifest schema version, not a UI5 framework version. The tool never falls back to the latest schema.
+
+For example, this local preview requests model classes at the missing `type` value:
+
+```json
+{
+  "manifestContent": "{\"sap.ui5\":{\"models\":{\"\":{\"type\":}}}}",
+  "position": {"line": 0, "character": 33},
+  "manifestVersion": "1.92.0",
+  "schemaPath": "/absolute/path/to/built/schema.json"
+}
+```
+
+Omit `schemaPath` to use the version-tagged published schema. Local preview reads only the explicit flattened schema file on each call, including CIL builds; it does not change validation's schema source. `schemaSource` identifies the schema used. A document `$schema` must resolve to that same URI; remove or align conflicting fields before requesting suggestions. Duplicate `_version` or `$schema` fields are rejected.
+
+Apply the returned `textEdit` and `additionalTextEdits` to the submitted text. Preserve quotes and expand snippets when `insertTextFormat` is `2` (for example, `$1` is a snippet placeholder). Example values are advisory, and custom values may also be valid. Run `run_manifest_validation` after applying edits. `maxResults` defaults to 100 and accepts 1–200; truncation and failed external schema references set `isIncomplete`, with reference failures described in `warnings`.
+
+New model, locale and library examples appear in published mode only after those annotations are released in the selected version-tagged schema. Updating the server's package dependency alone does not publish schema annotations. Older schemas still provide their existing completions. This tool supplies completions to MCP clients; automatic editor integration and schema/server publication are separate work.
 
 ## Requirements
 

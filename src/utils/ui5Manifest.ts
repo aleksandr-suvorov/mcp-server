@@ -14,7 +14,7 @@ const MAPPING_URL = "https://raw.githubusercontent.com/UI5/manifest/main/mapping
 const ui5ToManifestVersionMappingMutex = new Mutex();
 const LOWEST_SUPPORTED_MANIFEST_VERSION = "1.48.1";
 
-function getSchemaURL(manifestVersion: string) {
+export function getSchemaURL(manifestVersion: string) {
 	return `https://raw.githubusercontent.com/UI5/manifest/v${manifestVersion}/schema.json`;
 }
 
